@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Logos Cipher — Κρυπτογράφηση Ρητών</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Inter:wght@300;400;500&display=swap');
+
+  :root {
+    --ink:       #1a1218;
+    --parchment: #f5f0e8;
+    --gold:      #b8943a;
+    --gold-light:#dfc87a;
+    --mist:      #e8e4f0;
+    --deep:      #1e2a3a;
+    --panel:     #ffffff;
+    --border:    #ddd5c4;
+    --tag-bg:    #eeeae0;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--parchment);
+    color: var(--ink);
+    min-height: 100vh;
+    background-image:
+      radial-gradient(ellipse at 15% 0%, rgba(184,148,58,0.07) 0%, transparent 55%),
+      radial-gradient(ellipse at 85% 100%, rgba(30,42,58,0.05) 0%, transparent 55%);
+  }
+
+  header {
+    text-align: center;
+    padding: 3.5rem 1rem 2rem;
+    border-bottom: 1px solid var(--border);
+    position: relative;
+  }
+  header::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to bottom, rgba(184,148,58,0.04), transparent);
+    pointer-events: none;
+  }
+  .eyebrow {
+    font-size: 0.68rem;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 0.75rem;
+  }
+  h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2.2rem, 5vw, 3.8rem);
+    font-weight: 700;
+    line-height: 1.1;
+    color: var(--deep);
+    margin-bottom: 0.5rem;
+  }
+  h1 em { font-style: italic; color: var(--gold); }
+  .subtitle {
+    font-size: 0.88rem;
+    font-weight: 300;
+    color: #5a6070;
+    letter-spacing: 0.06em;
+  }
+
+  main {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 2rem 1rem 4rem;
+    display: grid;
+    gap: 2rem;
+  }
+
+  .panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    padding: 1.75rem;
+    box-shadow: 0 2px 14px rgba(26,18,24,0.04);
+  }
+  .panel-label {
+    font-size: 0.63rem;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 0.9rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .panel-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  textarea {
+    width: 100%;
+    border: 1px solid var(--border);
+    border-radius: 1px;
+    padding: 0.9rem 1rem;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.95rem;
+    line-height: 1.6;
+    background: var(--parchment);
+    color: var(--ink);
+    resize: vertical;
+    min-height: 110px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  textarea:focus { border-color: var(--gold); }
+  textarea::placeholder { color: #b0a89a; font-weight: 300; }
+
+  .btn-row { display: flex; gap: 0.75rem; margin-top: 1rem; flex-wrap: wrap; }
+  button {
+    cursor: pointer;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.78rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    border: none;
+    border-radius: 1px;
+    padding: 0.7rem 1.5rem;
+    transition: all 0.2s;
+  }
+  .btn-primary   { background: var(--deep); color: var(--gold-light); }
+  .btn-primary:hover { background: #2a3a50; }
+  .btn-secondary { background: transparent; color: var(--deep); border: 1px solid var(--border); }
+  .btn-secondary:hover { border-color: var(--gold); color: var(--gold); }
+  .btn-danger    { background: transparent; color: #a05555; border: 1px solid #e0c8c8; }
+  .btn-danger:hover { background: #fdf0f0; }
+
+  /* result */
+  .result-box {
+    min-height: 80px;
+    padding: 1rem;
+    background: var(--parchment);
+    border: 1px solid var(--border);
+    border-radius: 1px;
+    font-size: 0.86rem;
+    line-height: 2;
+    word-break: break-word;
+    color: var(--ink);
+  }
+  .result-box:empty::before {
+    content: 'Το αποτέλεσμα θα εμφανιστεί εδώ…';
+    color: #c0b8b0;
+    font-style: italic;
+    font-weight: 300;
+  }
+  .logos-token {
+    display: inline-block;
+    background: var(--tag-bg);
+    border: 1px solid var(--gold-light);
+    border-radius: 3px;
+    padding: 0.15em 0.7em;
+    margin: 0.2em 0.15em;
+    font-size: 0.8rem;
+    font-style: italic;
+    color: var(--deep);
+    font-family: 'Playfair Display', serif;
+    font-weight: 400;
+    transition: background 0.15s;
+    cursor: default;
+  }
+  .logos-token:hover { background: #e2dac8; }
+  .space-token { display: inline-block; padding: 0.1em 0.3em; color: #b0a890; }
+  .unknown-token {
+    display: inline-block;
+    background: #f5ebe0;
+    border: 1px dashed #d0b89a;
+    border-radius: 2px;
+    padding: 0.1em 0.4em;
+    color: #8a6a4a;
+    font-size: 0.78rem;
+  }
+
+  /* table */
+  .table-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 0.5rem;
+    margin-top: 0.5rem;
+  }
+  .table-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.7rem;
+    padding: 0.55rem 0.8rem;
+    border: 1px solid var(--border);
+    border-radius: 1px;
+    background: var(--parchment);
+    transition: border-color 0.15s;
+  }
+  .table-row:hover { border-color: var(--gold-light); }
+  .char-badge {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Playfair Display', serif;
+    font-weight: 700;
+    font-size: 0.92rem;
+    flex-shrink: 0;
+    color: var(--deep);
+    background: var(--gold-light);
+    margin-top: 1px;
+  }
+  .char-badge.num { background: var(--mist); color: #2a3a50; }
+  .phrase-text {
+    font-size: 0.76rem;
+    color: #3a4a5a;
+    line-height: 1.4;
+    font-style: italic;
+    font-family: 'Playfair Display', serif;
+  }
+  .phrase-src {
+    font-size: 0.65rem;
+    color: #8a9aaa;
+    font-style: normal;
+    font-family: 'Inter', sans-serif;
+    margin-top: 0.15em;
+    display: block;
+  }
+
+  /* mode */
+  .mode-toggle {
+    display: flex;
+    border: 1px solid var(--border);
+    border-radius: 1px;
+    overflow: hidden;
+    width: fit-content;
+    margin-bottom: 1.25rem;
+  }
+  .mode-btn {
+    padding: 0.5rem 1.2rem;
+    font-size: 0.73rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    background: transparent;
+    color: #8a8a9a;
+    border-radius: 0;
+    transition: all 0.2s;
+  }
+  .mode-btn.active { background: var(--deep); color: var(--gold-light); }
+
+  .ornament { text-align: center; color: var(--gold); font-size: 1.1rem; letter-spacing: 0.5em; opacity: 0.4; }
+
+  .copy-toast {
+    display: inline-block;
+    font-size: 0.7rem;
+    color: #5a9a6a;
+    margin-left: 0.75rem;
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .copy-toast.show { opacity: 1; }
+
+  @media (max-width: 600px) {
+    .table-grid { grid-template-columns: 1fr; }
+    h1 { font-size: 2rem; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <p class="eyebrow">Κρυπτογράφηση · Αποκρυπτογράφηση</p>
+  <h1>Logos <em>Cipher</em></h1>
+  <p class="subtitle">Κάθε γράμμα κρύβεται πίσω από ένα ρητό</p>
+</header>
+
+<main>
+
+  <div class="panel">
+    <p class="panel-label">Εργαλείο</p>
+    <div class="mode-toggle">
+      <button class="mode-btn active" id="btn-encode" onclick="setMode('encode')">Κρυπτογράφηση</button>
+      <button class="mode-btn" id="btn-decode" onclick="setMode('decode')">Αποκρυπτογράφηση</button>
+    </div>
+    <textarea id="inputText" placeholder="Γράψε κείμενο για κρυπτογράφηση… (ελληνικά γράμματα & αριθμοί)"></textarea>
+    <div class="btn-row">
+      <button class="btn-primary" onclick="processText()">✦ Εκτέλεση</button>
+      <button class="btn-secondary" onclick="copyResult()">Αντιγραφή <span class="copy-toast" id="copyToast">Αντιγράφηκε!</span></button>
+      <button class="btn-danger" onclick="clearAll()">Καθαρισμός</button>
+    </div>
+  </div>
+
+  <div class="ornament">· · ·</div>
+
+  <div class="panel">
+    <p class="panel-label">Αποτέλεσμα</p>
+    <div class="result-box" id="resultBox"></div>
+  </div>
+
+  <div class="panel">
+    <p class="panel-label">Λεξικό Ρητών</p>
+    <div class="table-grid" id="tableGrid"></div>
+  </div>
+
+</main>
+
+<script>
+// ─── CIPHER MAP ───────────────────────────────────────────────
+// Κάθε εγγραφή: { phrase, src }
+const CIPHER = {
+  // 24 ΓΡΑΜΜΑΤΑ
+  'α': { phrase: 'Μηδέν άγαν',                                              src: 'Αρχαία ελληνική γνώμη' },
+  'β': { phrase: 'Παν μέτρον άριστον',                                      src: 'Κλεόβουλος ο Λίνδιος' },
+  'γ': { phrase: 'Οι σκλάβοι δεν έχουν να χάσουν παρά μόνο τις αλυσίδες τους', src: 'Κ. Μαρξ & Φ. Ένγκελς' },
+  'δ': { phrase: 'Γνώθι σαυτόν',                                            src: 'Μαντείο Δελφών' },
+  'ε': { phrase: 'Ο άνθρωπος μέτρον απάντων',                               src: 'Πρωταγόρας' },
+  'ζ': { phrase: 'Νους υγιής εν σώματι υγιεί',                              src: 'Ιουβενάλης' },
+  'η': { phrase: 'Ζω και αφήνω τους άλλους να ζουν',                        src: 'Γερμανική παροιμία' },
+  'θ': { phrase: 'Η ελευθερία δεν χαρίζεται, κατακτάται',                   src: 'Λαϊκό ρητό' },
+  'ι': { phrase: 'Ένα δάκρυ για τον νικητή, ένα χαμόγελο για τον ηττημένο', src: 'Λαϊκή σοφία' },
+  'κ': { phrase: 'Πέφτω επτά φορές, σηκώνομαι οκτώ',                        src: 'Ιαπωνική παροιμία' },
+  'λ': { phrase: 'Η αγάπη πολλαπλασιάζεται όταν μοιράζεται',                src: 'Λαϊκή σοφία' },
+  'μ': { phrase: 'Cogito ergo sum',                                          src: 'Ρενέ Ντεκάρτ' },
+  'ν': { phrase: 'Ό,τι δεν με σκοτώνει με κάνει πιο δυνατό',               src: 'Φρίντριχ Νίτσε' },
+  'ξ': { phrase: 'Η ζωή είναι αυτό που συμβαίνει όταν σχεδιάζεις κάτι άλλο', src: 'Τζον Λένον' },
+  'ο': { phrase: 'Δεν είμαστε αυτό που λέμε, είμαστε αυτό που κάνουμε',    src: 'Αριστοτέλης' },
+  'π': { phrase: 'Η απλότητα είναι η υπέρτατη εκλέπτυνση',                 src: 'Λεονάρντο ντα Βίντσι' },
+  'ρ': { phrase: 'Η υπομονή είναι αρετή',                          src: 'Λαϊκή σοφία' },
+  'σ': { phrase: 'Το σύμπαν δεν χρωστάει σε κανέναν εξηγήσεις',            src: 'Λαϊκή σοφία' },
+  'τ': { phrase: 'Ο χρόνος είναι ο πιο σοφός σύμβουλος',                   src: 'Περικλής' },
+  'υ': { phrase: 'Η αλήθεια είναι σπάνια και συχνά επώδυνη',               src: 'Όσκαρ Ουάιλντ' },
+  'φ': { phrase: 'Φοβού τους Δαναούς και δώρα φέροντας',                   src: 'Βιργίλιος, Αινειάδα' },
+  'χ': { phrase: 'Ἄκουσον μέν, πάταξον δέ',                       src: 'Θεμιστοκλής' },
+  'ψ': { phrase: 'Η μουσική είναι η γλώσσα της ψυχής',                     src: 'Λαϊκή σοφία' },
+  'ω': { phrase: 'Μηδείς αγεωμέτρητος εισίτω',                             src: 'Πλάτων — πόρτα Ακαδημίας' },
+
+  // Τονούμενα & ς (aliases — ίδια φράση με το βασικό γράμμα)
+  'ά': { phrase: 'Μηδέν άγαν',                                              src: 'Αρχαία ελληνική γνώμη' },
+  'έ': { phrase: 'Ο άνθρωπος μέτρον απάντων',                               src: 'Πρωταγόρας' },
+  'ή': { phrase: 'Ζω και αφήνω τους άλλους να ζουν',                        src: 'Γερμανική παροιμία' },
+  'ί': { phrase: 'Ένα δάκρυ για τον νικητή, ένα χαμόγελο για τον ηττημένο', src: 'Λαϊκή σοφία' },
+  'ό': { phrase: 'Δεν είμαστε αυτό που λέμε, είμαστε αυτό που κάνουμε',    src: 'Αριστοτέλης' },
+  'ύ': { phrase: 'Η αλήθεια είναι σπάνια και συχνά επώδυνη',               src: 'Όσκαρ Ουάιλντ' },
+  'ώ': { phrase: 'Μηδείς αγεωμέτρητος εισίτω',                             src: 'Πλάτων — πόρτα Ακαδημίας' },
+  'ϊ': { phrase: 'Ένα δάκρυ για τον νικητή, ένα χαμόγελο για τον ηττημένο', src: 'Λαϊκή σοφία' },
+  'ΐ': { phrase: 'Ένα δάκρυ για τον νικητή, ένα χαμόγελο για τον ηττημένο', src: 'Λαϊκή σοφία' },
+  'ϋ': { phrase: 'Η αλήθεια είναι σπάνια και συχνά επώδυνη',               src: 'Όσκαρ Ουάιλντ' },
+  'ΰ': { phrase: 'Η αλήθεια είναι σπάνια και συχνά επώδυνη',               src: 'Όσκαρ Ουάιλντ' },
+  'ς': { phrase: 'Το σύμπαν δεν χρωστάει σε κανέναν εξηγήσεις',            src: 'Λαϊκή σοφία' },
+
+  // ΑΡΙΘΜΟΙ 0-9
+  '0': { phrase: 'Τρεις μετακομίσεις κάνουν μία πυρκαγιά',           src: 'Λαϊκή σοφία' },
+  '1': { phrase: 'Εν αρχή ην ο Λόγος',                                      src: 'Κατά Ιωάννην, Α΄1' },
+  '2': { phrase: 'Οι λέξεις κόκκαλα δεν έχουν και κόκκαλα τσακίζουν', src: 'Λαϊκή παροιμία' },
+  '3': { phrase: 'Τρεις άνθρωποι κάνουν μία τίγρη',                  src: 'Κινέζικη παροιμία' },
+  '4': { phrase: 'Κράτα την καρδιά σου μικρή',                       src: 'Λαϊκή σοφία' },
+  '5': { phrase: 'Ουδέν κρυπτόν υπό τον ήλιο',                      src: 'Εκκλησιαστής' },
+  '6': { phrase: 'Πᾶς μὴ Ἕλλην βάρβαρος',                                  src: 'Αρχαία ελληνική γνώμη' },
+  '7': { phrase: 'Ενθάδε κείται κάποιος που το όνομά του ήταν γραμμένο στο νερό', src: 'Τζον Κητς — επιτύμβιο' },
+  '8': { phrase: 'Μη μου τους κύκλους τάραττε',                       src: 'Αρχιμήδης' },
+  '9': { phrase: 'Άνθρωπε, βγες από την παιδικότητά σου',             src: 'Ιμμάνουελ Καντ' },
+};
+
+// Αντίστροφος χάρτης για αποκρυπτογράφηση
+const REVERSE = {};
+for (const [ch, val] of Object.entries(CIPHER)) {
+  REVERSE[val.phrase.toLowerCase()] = ch;
+}
+
+// ─── MODE ─────────────────────────────────────────────────────
+let mode = 'encode';
+function setMode(m) {
+  mode = m;
+  document.getElementById('btn-encode').classList.toggle('active', m === 'encode');
+  document.getElementById('btn-decode').classList.toggle('active', m === 'decode');
+  document.getElementById('inputText').placeholder = m === 'encode'
+    ? 'Γράψε κείμενο για κρυπτογράφηση… (ελληνικά γράμματα & αριθμοί)'
+    : 'Γράψε ρητά χωρισμένα με κόμμα…\nπ.χ. Μηδέν άγαν, Παν μέτρον άριστον';
+  document.getElementById('resultBox').textContent = '';
+}
+
+// ─── ENCODE ──────────────────────────────────────────────────
+function encode(text) {
+  const result = document.getElementById('resultBox');
+  result.innerHTML = '';
+  const lower = text.toLowerCase();
+
+  for (let i = 0; i < lower.length; i++) {
+    const ch = lower[i];
+    if (ch === ' ' || ch === '\n') {
+      const sp = document.createElement('span');
+      sp.className = 'space-token';
+      sp.textContent = ch === '\n' ? ' ↵ ' : ' · ';
+      result.appendChild(sp);
+      continue;
+    }
+    const entry = CIPHER[ch];
+    if (entry) {
+      const tok = document.createElement('span');
+      tok.className = 'logos-token';
+      tok.title = `Γράμμα: ${ch.toUpperCase()} — ${entry.src}`;
+      tok.textContent = '« ' + entry.phrase + ' »';
+      result.appendChild(tok);
+    } else {
+      const unk = document.createElement('span');
+      unk.className = 'unknown-token';
+      unk.textContent = ch;
+      result.appendChild(unk);
+    }
+  }
+}
+
+// ─── DECODE ──────────────────────────────────────────────────
+function decode(text) {
+  const result = document.getElementById('resultBox');
+  result.innerHTML = '';
+  const tokens = text.split(/[,\n]+/).map(t => t.trim().replace(/[«»]/g,'').trim()).filter(Boolean);
+  let decoded = '';
+  for (const tok of tokens) {
+    const ch = REVERSE[tok.toLowerCase()];
+    decoded += ch !== undefined ? ch : '[?]';
+  }
+  const out = document.createElement('span');
+  out.style.cssText = "font-family:'Playfair Display',serif;font-size:1.5rem;letter-spacing:0.1em;color:var(--deep);";
+  out.textContent = decoded || '—';
+  result.appendChild(out);
+}
+
+// ─── PROCESS ─────────────────────────────────────────────────
+function processText() {
+  const input = document.getElementById('inputText').value;
+  if (!input.trim()) return;
+  mode === 'encode' ? encode(input) : decode(input);
+}
+
+// ─── COPY ────────────────────────────────────────────────────
+function copyResult() {
+  const text = document.getElementById('resultBox').innerText;
+  navigator.clipboard.writeText(text).then(() => {
+    const t = document.getElementById('copyToast');
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2000);
+  });
+}
+
+// ─── CLEAR ───────────────────────────────────────────────────
+function clearAll() {
+  document.getElementById('inputText').value = '';
+  document.getElementById('resultBox').innerHTML = '';
+}
+
+// ─── TABLE ───────────────────────────────────────────────────
+const BASE = ['α','β','γ','δ','ε','ζ','η','θ','ι','κ','λ','μ','ν','ξ','ο','π','ρ','σ','τ','υ','φ','χ','ψ','ω','0','1','2','3','4','5','6','7','8','9'];
+
+function buildTable() {
+  const grid = document.getElementById('tableGrid');
+  for (const ch of BASE) {
+    const val = CIPHER[ch];
+    if (!val) continue;
+    const row = document.createElement('div');
+    row.className = 'table-row';
+
+    const badge = document.createElement('div');
+    badge.className = 'char-badge' + (/[0-9]/.test(ch) ? ' num' : '');
+    badge.textContent = ch.toUpperCase();
+
+    const wrap = document.createElement('div');
+    const phrase = document.createElement('span');
+    phrase.className = 'phrase-text';
+    phrase.textContent = '« ' + val.phrase + ' »';
+    const src = document.createElement('span');
+    src.className = 'phrase-src';
+    src.textContent = '— ' + val.src;
+    wrap.appendChild(phrase);
+    wrap.appendChild(src);
+
+    row.appendChild(badge);
+    row.appendChild(wrap);
+    grid.appendChild(row);
+  }
+}
+
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.ctrlKey) processText(); });
+buildTable();
+</script>
+</body>
+</html>
